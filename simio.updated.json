@@ -1,0 +1,75 @@
+{
+  "wall_residues": ["CAR", "CAG"],
+  "solution_residues": ["CL", "NA", "SOL"],
+  "paths": {
+    "gro": "../react_neu_9_6_20.gro",
+    "traj": "../react_neu_9_6_01.xtc"
+  },
+  "channel": {
+    "axis": 2,
+    "dir": 0,
+    "min_nm": [7.11, 0.071, 0.901],
+    "max_nm": [12.89, 5.041, 1.801]
+  },
+  "run": {
+    "nthreads": 8,
+    "window_capacity": 5,
+    "begin": 5000,
+    "end": 30000,
+    "verbose": 1,
+
+    "tag_start": 1,
+    "tag_end": 20,
+    "tag_pad": 2,
+
+    "modules": [
+      {
+        "type": "density_1d",
+        "name": "dens_x_in_channel_z",
+        "out": "dens_x_{tag}.dat",
+
+        "bin_axis": 0,
+        "nbins": 200,
+
+        "x_range": { "source": "box", "axis": 0 },
+        "gate": {
+          "kind": "slab",
+          "axis": 2,
+          "range": { "source": "channel", "field": "minmax", "axis": 2 }
+        },
+
+        "species": [
+          { "resname": "NA",  "atomname": null, "label": "NA" },
+          { "resname": "CL",  "atomname": null, "label": "CL" },
+          { "resname": "SOL", "atomname": "OW", "label": "SOL_O" }
+        ],
+
+        "normalize": { "kind": "number_density" }
+      },
+
+      {
+        "type": "gate_lr",
+        "name": "left_right_score",
+        "out": "count_{tag}.dat",
+        "history": 1,
+        "eps": 1e-6,
+
+        "axis": 0,
+
+        "gate": {
+          "kind": "slab",
+          "axis": 2,
+          "range": { "source": "channel", "field": "minmax", "axis": 2 }
+        },
+
+        "species": [
+          { "resname": "NA",  "atomname": null, "label": "NA" },
+          { "resname": "CL",  "atomname": null, "label": "CL" },
+          { "resname": "SOL", "atomname": "OW", "label": "SOL_O" }
+        ]
+      }
+    ]
+  },
+  "verbose": 1,
+  "write_update": 1
+}
